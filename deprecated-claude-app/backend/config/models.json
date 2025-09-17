@@ -506,6 +506,64 @@
           "step": 0.01
         }
       }
+    },
+    {
+      "id": "gpt-4o",
+      "providerModelId": "gpt-4o",
+      "displayName": "GPT-4o",
+      "shortName": "GPT-4o",
+      "provider": "openai",
+      "deprecated": false,
+      "contextWindow": 128000,
+      "outputTokenLimit": 16384,
+      "settings": {
+        "temperature": {
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "step": 0.1
+        },
+        "maxTokens": {
+          "min": 1,
+          "max": 16384,
+          "default": 1024
+        },
+        "topP": {
+          "min": 0,
+          "max": 1,
+          "default": 0.9,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "gpt-5",
+      "providerModelId": "gpt-5",
+      "displayName": "GPT-5",
+      "shortName": "GPT-5",
+      "provider": "openai",
+      "deprecated": false,
+      "contextWindow": 200000,
+      "outputTokenLimit": 32768,
+      "settings": {
+        "temperature": {
+          "min": 0,
+          "max": 2,
+          "default": 1,
+          "step": 0.1
+        },
+        "maxTokens": {
+          "min": 1,
+          "max": 32768,
+          "default": 1024
+        },
+        "topP": {
+          "min": 0,
+          "max": 1,
+          "default": 0.9,
+          "step": 0.01
+        }
+      }
     }
   ]
 }

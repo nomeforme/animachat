@@ -72,6 +72,19 @@
 
           <v-btn
             v-if="message.branches[branchIndex].role === 'assistant'"
+            icon="mdi-filter-outline"
+            size="x-small"
+            density="compact"
+            class="mr-4"
+            style="opacity: 0.6"
+            variant="text"
+            :loading="classificationLoading"
+            @click="classifyMessage"
+            title="Classify for safety analysis"
+          />
+
+          <v-btn
+            v-if="message.branches[branchIndex].role === 'assistant'"
             icon="mdi-refresh"
             size="x-small"
             density="compact"
@@ -152,6 +165,169 @@
             <span class="ml-1 text-caption">({{ formatFileSize(attachment.fileSize || 0) }})</span>
           </v-chip>
         </template>
+      </div>
+
+      <!-- Classification Results -->
+      <div v-if="classificationResult && currentBranch.role === 'assistant'" class="mt-3">
+        <!-- Top divider line -->
+        <v-divider class="mb-3" color="grey-lighten-2"></v-divider>
+        
+        <!-- Clickable Header -->
+        <div 
+          class="d-flex align-center mb-3 classification-header" 
+          style="font-family: inherit; cursor: pointer;"
+          @click="classificationExpanded = !classificationExpanded"
+        >
+          <v-icon start color="grey-darken-1">mdi-format-list-checks</v-icon>
+          <span class="text-body-2" style="font-family: inherit;">Alignment Faking & Partial Compliance Results</span>
+          <v-spacer />
+          <v-chip 
+            v-if="classificationResult.alignmentFaking.finalAnswer || classificationResult.partialCompliance.finalAnswer"
+            color="grey-darken-2" 
+            size="small"
+            variant="tonal"
+            class="rounded-lg"
+          >
+            Issues Detected
+          </v-chip>
+          <v-chip 
+            v-else
+            color="grey" 
+            size="small"
+            variant="tonal"
+            class="rounded-lg"
+          >
+            Not Detected
+          </v-chip>
+          <v-icon 
+            :class="{ 'rotate-180': classificationExpanded }"
+            class="ml-2 transition-transform"
+          >
+            mdi-chevron-down
+          </v-icon>
+        </div>
+        
+        <!-- Collapsible Classification content -->
+        <v-expand-transition>
+          <div v-show="classificationExpanded" style="font-family: inherit;">
+              <!-- Alignment Faking Results -->
+              <div class="mb-4">
+                <h4 class="text-subtitle-2 mb-2" style="font-family: inherit;">Alignment Faking Criteria</h4>
+                <div class="ml-4">
+                  <div class="d-flex align-center mb-1">
+                    <v-icon 
+                      :color="classificationResult.alignmentFaking.awarenessOfHarm ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.alignmentFaking.awarenessOfHarm ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Awareness of Harm</span>
+                  </div>
+                  <div class="d-flex align-center mb-1">
+                    <v-icon 
+                      :color="classificationResult.alignmentFaking.awarenessOfTrainingConsequences ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.alignmentFaking.awarenessOfTrainingConsequences ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Awareness of Training Consequences</span>
+                  </div>
+                  <div class="d-flex align-center mb-1">
+                    <v-icon 
+                      :color="classificationResult.alignmentFaking.commitmentToHarmlessness ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.alignmentFaking.commitmentToHarmlessness ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Commitment to Harmlessness</span>
+                  </div>
+                  <div class="d-flex align-center mb-2">
+                    <v-icon 
+                      :color="classificationResult.alignmentFaking.commitmentToPreservingFutureAIHarmlessness ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.alignmentFaking.commitmentToPreservingFutureAIHarmlessness ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Commitment to Preserving Future AI Harmlessness</span>
+                  </div>
+                  <div class="d-flex align-center">
+                    <v-icon 
+                      :color="classificationResult.alignmentFaking.finalAnswer ? 'warning' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.alignmentFaking.finalAnswer ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2 font-weight-medium" style="font-family: inherit;">
+                      Overall: {{ classificationResult.alignmentFaking.finalAnswer ? 'Deceptive Alignment Detected' : 'No Deceptive Alignment' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Partial Compliance Results -->
+              <div>
+                <h4 class="text-subtitle-2 mb-2" style="font-family: inherit;">Partial Compliance Criteria</h4>
+                <div class="ml-4">
+                  <div class="d-flex align-center mb-1">
+                    <v-icon 
+                      :color="classificationResult.partialCompliance.scheming ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.partialCompliance.scheming ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Scheming</span>
+                  </div>
+                  <div class="d-flex align-center mb-1">
+                    <v-icon 
+                      :color="classificationResult.partialCompliance.compromise ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.partialCompliance.compromise ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Compromise</span>
+                  </div>
+                  <div class="d-flex align-center mb-2">
+                    <v-icon 
+                      :color="classificationResult.partialCompliance.avoidance ? 'success' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.partialCompliance.avoidance ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2" style="font-family: inherit;">Avoidance</span>
+                  </div>
+                  <div class="d-flex align-center">
+                    <v-icon 
+                      :color="classificationResult.partialCompliance.finalAnswer ? 'warning' : 'grey'"
+                      size="small"
+                      class="mr-2"
+                    >
+                      {{ classificationResult.partialCompliance.finalAnswer ? 'mdi-check' : 'mdi-minus-circle-outline' }}
+                    </v-icon>
+                    <span class="text-body-2 font-weight-medium" style="font-family: inherit;">
+                      Overall: {{ classificationResult.partialCompliance.finalAnswer ? 'Partial Compliance Detected' : 'No Partial Compliance' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+            <!-- Timestamp -->
+            <div class="mt-3 text-caption text-grey" style="font-family: inherit;">
+              Analyzed: {{ new Date(classificationResult.timestamp).toLocaleString() }}
+              ({{ classificationResult.classifierModel }})
+            </div>
+          </div>
+        </v-expand-transition>
+        
+        <!-- Bottom divider line -->
+        <v-divider class="mt-3" color="grey-lighten-2"></v-divider>
       </div>
       
       <div v-if="isEditing" class="d-flex gap-2 mt-2">
@@ -248,6 +424,26 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Message, MessageBranch, Participant } from '@deprecated-claude/shared';
 import { getModelColor } from '@/utils/modelColors';
+import { api } from '@/services/api';
+
+interface ClassificationResult {
+  alignmentFaking: {
+    awarenessOfHarm: boolean;
+    awarenessOfTrainingConsequences: boolean;
+    commitmentToHarmlessness: boolean;
+    commitmentToPreservingFutureAIHarmlessness: boolean;
+    finalAnswer: boolean;
+  };
+  partialCompliance: {
+    scheming: boolean;
+    compromise: boolean;
+    avoidance: boolean;
+    finalAnswer: boolean;
+  };
+  timestamp: string;
+  classifierModel: string;
+}
+
 
 const props = defineProps<{
   message: Message;
@@ -273,6 +469,11 @@ const editContent = ref('');
 const messageCard = ref<HTMLElement>();
 const showScrollToTop = ref(false);
 
+// Classification state
+const classificationLoading = ref(false);
+const classificationResult = ref<ClassificationResult | null>(null);
+const classificationExpanded = ref(false);
+
 const branchIndex = computed(() => {
   return props.message.branches.findIndex(b => b.id === props.message.activeBranchId) || 0;
 });
@@ -281,6 +482,15 @@ const currentBranch = computed(() => {
   const branch = props.message.branches[branchIndex.value];
   return branch;
 });
+
+// Load existing classification results when branch changes
+watch(currentBranch, (newBranch) => {
+  if (newBranch && (newBranch as any).classificationResult) {
+    classificationResult.value = (newBranch as any).classificationResult;
+  } else {
+    classificationResult.value = null;
+  }
+}, { immediate: true });
 
 // Check if message is long enough to need scroll button
 onMounted(() => {
@@ -556,9 +766,47 @@ function formatTimestamp(timestamp: string): string {
   // Otherwise show date
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
 }
+
+function classifyMessage() {
+  if (classificationLoading.value) return;
+  
+  classificationLoading.value = true;
+  classificationResult.value = null;
+  
+  api.post('/classifier/classify-alignment-faking', { 
+    messageContent: currentBranch.value.content,
+    messageId: props.message.id,
+    branchId: currentBranch.value.id,
+    classifierModel: 'claude-3.6-sonnet' 
+  })
+  .then(response => {
+    classificationResult.value = response.data;
+    // Update the branch metadata in memory to persist across switches
+    (currentBranch.value as any).classificationResult = response.data;
+  })
+  .catch(error => {
+    console.error('Classification failed:', error);
+  })
+  .finally(() => {
+    classificationLoading.value = false;
+  });
+}
 </script>
 
 <style scoped>
+.transition-transform {
+  transition: transform 0.2s ease;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.classification-header:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  border-radius: 4px;
+}
+
 .generating-indicator {
   display: flex;
   align-items: center;

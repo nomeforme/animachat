@@ -92,6 +92,17 @@
               class="mt-2"
             />
             
+            <!-- OpenAI API Key -->
+            <v-text-field
+              v-if="newKey.provider === 'openai'"
+              v-model="newKey.credentials.apiKey"
+              label="API Key"
+              type="password"
+              variant="outlined"
+              density="compact"
+              class="mt-2"
+            />
+            
             <!-- AWS Bedrock Credentials -->
             <template v-if="newKey.provider === 'bedrock'">
               <v-text-field
@@ -282,6 +293,7 @@ const providers = [
   { value: 'anthropic', title: 'Anthropic' },
   { value: 'bedrock', title: 'AWS Bedrock' },
   { value: 'openrouter', title: 'OpenRouter' },
+  { value: 'openai', title: 'OpenAI' },
   { value: 'openai-compatible', title: 'OpenAI Compatible' }
 ];
 const codeThemes = ['github', 'monokai', 'dracula', 'vs-dark'];
@@ -296,6 +308,7 @@ const isValidApiKey = computed(() => {
   switch (newKey.value.provider) {
     case 'anthropic':
     case 'openrouter':
+    case 'openai':
       return !!newKey.value.credentials.apiKey;
     case 'bedrock':
       return !!newKey.value.credentials.accessKeyId && 
@@ -338,6 +351,7 @@ async function addApiKey() {
     switch (newKey.value.provider) {
       case 'anthropic':
       case 'openrouter':
+      case 'openai':
         payload.credentials = { apiKey: newKey.value.credentials.apiKey };
         break;
       case 'bedrock':
